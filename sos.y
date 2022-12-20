@@ -38,13 +38,24 @@ struct addrcell* complete(struct addrcell*liste, size_t adresse)
 {
     while(liste!=NULL)
     {
-        globalcode[liste->addr].q3=quadop_addr(adresse);
+        globalcode[liste->addr].result=quadop_addr(adresse);
 		liste=liste->next;
     }
 }
 
 
 %}
+
+%union {
+	int cst;
+	char* name;
+	size_t addr;
+	struct {struct quadop result;}exprval;
+	
+};
+
+%type <exprval> somme_entiere produit_entier operande_entier
+
 
 
 %token ';'  '?' double_virgule
@@ -55,8 +66,9 @@ struct addrcell* complete(struct addrcell*liste, size_t adresse)
 %token IF THEN FOR DO DONE in WHILE UNTIL CASE ESAC Echo READ RETURN EXIT LOCAL ELIF
 ELSE FI DECLARE TEST expr
 %token '[' ']' '(' ')'  '{' '}'
-%token id 
-%token entier chaine
+%token <name> id
+%token <cst> entier 
+%token chaine
 
 
 
@@ -127,30 +139,54 @@ test_instruction   : 	concatenation '=' concatenation
 			| operande operateur2 operande
 			;
 operande           :    '$' '{' id '}' | '$' '{' id '[' operande_entier ']' '}'
-			|id | entier | '$' entier | '$' '*' | '$' '?' // mot -> entier
+			|id {$$.result=quadop_name($1);}|entier {$$.result=quadop_cst($1);} | '$' entier | '$' '*' | '$' '?' // mot -> entier
 			|  chaine
 			| '$' '('  expr somme_entiere ')'
 			| '$' '(' appel_de_fonction  ')'
 			;
 operateur1         :  tiret_n| tiret_z;
 operateur2         :   eq  | ne | gt | ge | lt | le ;
-somme_entiere      :   somme_entiere plus_ou_moins produit_entier
-			| produit_entier
+somme_entiere      :   somme_entiere '+' produit_entier
+					{
+						t=newtemp();
+						t=$1+$3;
+						struct quad q=quad_make($2,$1,$3,t);
+						gencode(q) ;
+						$$.result=t;
+					}
+			|  somme_entiere '-' produit_entier
+					{
+						t=newtemp();
+						struct quad q;
+						q.kind=$2;
+						q.q1=$1;
+						q.q2=$3
+						t=$1-$3;
+						q.result=t;
+						gencode(q);
+						$$.result=t;
+
+					}
+			|produit_entier {$$.result=$1.result;}
 			;
-produit_entier     : produit_entier fois_div_mod operande_entier
-			|operande_entier
+produit_entier : produit_entier '*' operande_entier
+			|produit_entier '/' operande_entier
+			|produit_entier '%' operande_entier
+			|operande_entier{$$.result=$1;}
 			;
 
 operande_entier     :	'$' '{' id '}' | '$' '{' id '[' operande_entier ']' '}' | '$' entier
-			| plus_ou_moins '$' '{' id '}'
-			| plus_ou_moins '$' '{' id '[' operande_entier ']' '}'
-			| plus_ou_moins '$' entier
-			| entier | plus_ou_moins entier
-			|  '(' somme_entiere ')'
+			|'+' '$' '{' id '}' 
+			|'-' '$' '{' id '}'
+			|'+' '$' '{' id '[' operande_entier ']' '}'
+			|'-' '$' '{' id '[' operande_entier ']' '}'
+			|'-' '$' entier
+			|'+' '$' entier
+			| entier {$$.result=quadop_cst($1);} 
+			|'-' entier
+			|'+' entier
+			|  '(' somme_entiere ')' {$$.result=$2.result;}
 			;
-plus_ou_moins       :   '+' | '-' ;
-
-fois_div_mod	    :  	'*' |'/'| '%' ;
 
 declaration_de_fonction:  id  '(' ')' '{' decl_loc liste_instructions '}' ;
 

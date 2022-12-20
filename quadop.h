@@ -38,7 +38,7 @@ enum quad_kind
 struct quad
 {
     enum quad_kind kind;
-    struct quadop q1,q2,q3;  
+    struct quadop q1,q2,result;  
 };
 
 
@@ -49,13 +49,23 @@ struct addrcell
     struct addrcell * next;
     
 };
+
+
+struct quad quad_make(enum quad_kind k, struct quadop o1,struct  quadop o2, struct quadop o3);
 struct addrcell* crelist(size_t adresse);
 struct addrcell *concat( struct addrcell* liste1,struct addrcell* liste2);
 struct addrcell* complete(struct addrcell*liste, size_t adresse);
 
+struct quad quad_ARITHM(char aritm);
+struct quad quad_LOGI(char* logi);
+struct quad quad_GOTO(char* go_to);
+
+
+
 struct quadop quadop_cst(int v);
 struct quadop quadop_name(char* name);
 struct quadop quadop_addr(size_t ad);
+
 char* newtemp();
 
 

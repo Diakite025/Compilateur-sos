@@ -54,6 +54,15 @@ struct quadop quadop_name(char* name){
     return qo;
 };
 
+struct quad quad_make(enum quad_kind k, struct quadop q1,struct  quadop q2, struct quadop result) {
+
+    struct quad q;
+    q.kind =k;
+    q.q1 = q1;
+    q.q2 = q2;
+    q.result = result;
+    return q;
+}
 
 
 
