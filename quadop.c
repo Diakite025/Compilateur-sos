@@ -54,14 +54,53 @@ struct quadop quadop_name(char* name){
     return qo;
 };
 
-struct quad quad_make(enum quad_kind k, struct quadop q1,struct  quadop q2, struct quadop result) {
+enum quad_kind choice_quad_kind(int flag){
+    enum quad_kind k;
+    switch (flag) {
 
+        case ADD:
+            k = Q_ADD
+        case MULT :
+            k = Q_MULT
+        case MOINS :
+            k = Q_MOINS
+        case DIV   :
+            k = Q_DIV
+        case IFEQ :
+            k = Q_IFEQ
+        case IFNE :
+            k = Q_IFNE
+        case IFGT :
+            k = Q_IFGT
+        case IFGE :
+            k = Q_IFGE
+        case IFLT :
+            k = Q_IFLT
+        case IFLE:
+            k = Q_IFLE
+        case IFDIFF:
+            k = Q_IFDIFF
+        case IFAFEC :
+            k = Q_IFAFEC
+        case GOTO :
+            k = Q_GOTO
+
+    }
+    return k;
+
+}
+struct quad quad_make(int flag, struct quadop q1,struct  quadop q2, struct quadop result) {
     struct quad q;
-    q.kind =k;
+    q.kind =choice_quad_kind(flag)
     q.q1 = q1;
-    q.q2 = q2;
     q.result = result;
+    q.kind = choice_quad_kind(flag)
+
     return q;
+
+}
+struct quad_kind quad_LOGI(char* logi){
+
 }
 
 
