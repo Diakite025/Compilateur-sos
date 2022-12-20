@@ -150,28 +150,44 @@ somme_entiere      :   somme_entiere '+' produit_entier
 					{
 						t=newtemp();
 						t=$1+$3;
-						struct quad q=quad_make($2,$1,$3,t);
-						gencode(q) ;
+						struct quad q=quad_make(ADD,$1,$3,t);
+						gencode(q);
 						$$.result=t;
 					}
 			|  somme_entiere '-' produit_entier
 					{
 						t=newtemp();
-						struct quad q;
-						q.kind=$2;
-						q.q1=$1;
-						q.q2=$3
 						t=$1-$3;
-						q.result=t;
+						struct quad q=quad_make(MOINS,$1,$3,t);
 						gencode(q);
 						$$.result=t;
-
 					}
-			|produit_entier {$$.result=$1.result;}
+			|produit_entier {$$.result=$1;}
 			;
 produit_entier : produit_entier '*' operande_entier
+			{
+				t=newtemp();
+				t=$1*$3;
+				struct quad q=quad_make(MULT,$1,$3,t);
+				gencode(q);
+				$$.result=t;
+			}
 			|produit_entier '/' operande_entier
+			{
+				t=newtemp();
+				t=$1/$3;
+				struct quad q=quad_make(DIV,$1,$3,t);
+				gencode(q);
+				$$.result=t;
+			}
 			|produit_entier '%' operande_entier
+			{
+				t=newtemp();
+				t=$1 %$3;
+				struct quad q=quad_make(MOD,$1,$3,t);
+				gencode(q);
+				$$.result=t;
+			}
 			|operande_entier{$$.result=$1;}
 			;
 
@@ -185,7 +201,7 @@ operande_entier     :	'$' '{' id '}' | '$' '{' id '[' operande_entier ']' '}' | 
 			| entier {$$.result=quadop_cst($1);} 
 			|'-' entier
 			|'+' entier
-			|  '(' somme_entiere ')' {$$.result=$2.result;}
+			|  '(' somme_entiere ')' {$$.result=$2;}
 			;
 
 declaration_de_fonction:  id  '(' ')' '{' decl_loc liste_instructions '}' ;
