@@ -59,31 +59,33 @@ enum quad_kind choice_quad_kind(int flag){
     switch (flag) {
 
         case ADD:
-            k = Q_ADD
+            k = Q_ADD;
         case MULT :
-            k = Q_MULT
+            k = Q_MULT;
         case MOINS :
-            k = Q_MOINS
+            k = Q_MOINS;
         case DIV   :
-            k = Q_DIV
+            k = Q_DIV;
+        case MOD   :
+            k = Q_MOD;
         case IFEQ :
-            k = Q_IFEQ
+            k = Q_IFEQ;
         case IFNE :
-            k = Q_IFNE
+            k = Q_IFNE;
         case IFGT :
-            k = Q_IFGT
+            k = Q_IFGT;
         case IFGE :
-            k = Q_IFGE
+            k = Q_IFGE;
         case IFLT :
-            k = Q_IFLT
+            k = Q_IFLT;
         case IFLE:
-            k = Q_IFLE
+            k = Q_IFLE;
         case IFDIFF:
-            k = Q_IFDIFF
+            k = Q_IFDIFF;
         case IFAFEC :
-            k = Q_IFAFEC
+            k = Q_IFAFEC;
         case GOTO :
-            k = Q_GOTO
+            k = Q_GOTO;
 
     }
     return k;
@@ -91,17 +93,14 @@ enum quad_kind choice_quad_kind(int flag){
 }
 struct quad quad_make(int flag, struct quadop q1,struct  quadop q2, struct quadop result) {
     struct quad q;
-    q.kind =choice_quad_kind(flag)
+    q.kind =choice_quad_kind(flag);
     q.q1 = q1;
+    q.q2=q2;
     q.result = result;
-    q.kind = choice_quad_kind(flag)
-
     return q;
 
 }
-struct quad_kind quad_LOGI(char* logi){
 
-}
 
 
 

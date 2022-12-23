@@ -2,7 +2,6 @@
 #include "sos.tab.h"
 #include <stdio.h>
 #include <stdlib.h>
-extern int yylval;
 char yy_name[32];
 %}
 

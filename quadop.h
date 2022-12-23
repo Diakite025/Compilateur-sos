@@ -7,17 +7,18 @@
 #define ADD 1
 #define MULT 2
 #define MOINS 3
-#defien DIV  4
+#define DIV  4
+#define MOD  5
 
-#deifne IFEQ 6
-#deifne IFNE 7
-#deifne IFGT 8
-#deifne IFGE 9
-#deifne IFLT 10
-#deifne IFLE 11
-#deifne IFDIFF 12
-#deifne IFAFEC 13
-#deifne GOTO 16
+#define IFEQ 6
+#define IFNE 7
+#define IFGT 8
+#define IFGE 9
+#define IFLT 10
+#define IFLE 11
+#define IFDIFF 12
+#define IFAFEC 13
+#define GOTO 16
 
 
 
@@ -75,11 +76,6 @@ struct addrcell* complete(struct addrcell*liste, size_t adresse);
 
 
 enum quad_kind choice_quad_kind(int flag);
-struct quad quad_ARITHM(char aritm);
-struct quad_kind quad_LOGI(char* logi);
-struct quad_kind quad_GOTO(char* go_to);
-
-
 
 struct quadop quadop_cst(int v);
 struct quadop quadop_name(char* name);
