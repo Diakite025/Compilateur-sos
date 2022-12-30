@@ -60,32 +60,59 @@ enum quad_kind choice_quad_kind(int flag){
 
         case ADD:
             k = Q_ADD;
+            break;
+
         case MULT :
             k = Q_MULT;
+            break;
+
         case MOINS :
             k = Q_MOINS;
+            break;
+
         case DIV   :
             k = Q_DIV;
+            break;
+
         case MOD   :
             k = Q_MOD;
+            break;
+
         case IFEQ :
             k = Q_IFEQ;
+            break;
+
         case IFNE :
             k = Q_IFNE;
+            break;
+
         case IFGT :
             k = Q_IFGT;
+            break;
+
         case IFGE :
             k = Q_IFGE;
+            break;
+
         case IFLT :
             k = Q_IFLT;
+            break;
+
         case IFLE:
             k = Q_IFLE;
+            break;
+
         case IFDIFF:
             k = Q_IFDIFF;
+            break;
+
         case IFAFEC :
             k = Q_IFAFEC;
-        case GOTO :
+            break;
+
+        default:
             k = Q_GOTO;
+           
 
     }
     return k;

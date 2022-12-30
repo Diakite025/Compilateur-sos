@@ -12,15 +12,25 @@ int nextemp=0;
 
 char* newtemp()
 {
-	char* t=malloc(sizeof(char)*2); 
-    strcpy(t,"t");
-    char text[20];
-	sprintf(text, "%d", nextemp);   
-	strcat(t,text);
+     char* t=malloc(sizeof(char)*16);
+     sprintf(t, "t%d", nextemp);
+     nextemp++;
+     return t;
+}
 
-	nextemp++;
+
+int newtemp_int()
+{
+	int t=nextemp++;
 	return t;
 }
+
+float newtemp_float()
+{
+	int t= 1.;
+	return t;
+}
+
 void gencode(struct quad q)
 {
     if(nextquad%16==0)
@@ -55,12 +65,16 @@ struct addrcell* complete(struct addrcell*liste, size_t adresse)
 		struct addrcell * truelist;
 	   	struct addrcell * falselist;
 	   }tf;
+	    struct {
+    struct addrcell*  next;} statementval;
+
 	
 };
 
 %type <exprval> somme_entiere produit_entier operande_entier operande concatenation 
 %type <tf> test_instruction  test_bloc test_expr test_expr2 test_expr3
-%type <addr> M
+%type <addr> M N M1
+%type<statementval>  instruction liste_instructions else_part declaration_de_fonction appel_de_fonction
 
 %token ';'  '?' double_virgule
 %token  '|' '$' '!'
@@ -84,26 +98,77 @@ ELSE FI DECLARE TEST expr
 
 programme: 		liste_instructions;
 
-liste_instructions :	liste_instructions ';' instruction
-			| instruction ;
+liste_instructions :	liste_instructions ';' M instruction{ 
+	         complete($1.next, $3) ;
+             $$.next = $4.next; }
+			| instruction{
+				$$.next=$1.next;
+			} ;
 instruction : 		id '=' concatenation
 			| id '[' operande_entier ']' '='  concatenation
 			| DECLARE id '[' entier ']'
-			| IF test_bloc THEN liste_instructions else_part FI
+			| IF test_bloc THEN M liste_instructions M1 else_part FI
+			{
+				
+				
+				complete($2.truelist,$4);
+				complete($2.falselist,$6);
+				$$.next=concat($5.next,$7.next);
+				
+				
+			}
 			| FOR id DO liste_instructions DONE
+			{
+				$$.next=$4.next;
+			}
 			| FOR id in liste_operandes DO liste_instructions DONE
-			| WHILE test_bloc DO liste_instructions DONE
-			| UNTIL test_bloc DO liste_instructions DONE
+			{
+               
+			}
+			| WHILE M test_bloc DO N liste_instructions DONE
+			{
+                 complete($3.truelist, $5) ;
+                 complete($6.next, $2) ;
+                 $$.next = $3.falselist ;
+			}
+			| UNTIL M test_bloc DO N liste_instructions DONE
+			{
+                 complete($3.truelist, $5) ;
+                 complete($6.next, $2) ;
+                 $$.next = $3.falselist ;
+			}
 			| CASE operande in liste_cas ESAC
+			{
+
+			}
 			| Echo liste_operandes
 			| READ   id | READ id '[' operande_entier ']'
-			| declaration_de_fonction
-			| appel_de_fonction
+			| declaration_de_fonction {
+				$$.next=$1.next;
+			}
+			| appel_de_fonction {
+				$$.next=$1.next;
+			}
 			| RETURN | RETURN operande_entier
 			| EXIT | EXIT operande_entier
 			;
-else_part     :		ELIF test_bloc THEN liste_instructions else_part
-			|ELSE liste_instructions
+N: {
+	$$=nextquad;
+}
+M1: {
+	$$=nextquad;
+}
+
+else_part     :		ELIF  test_bloc THEN  M liste_instructions N else_part{
+	       complete($2.truelist,$4);
+		   complete($2.falselist,$6);
+		   $$.next=concat($5.next,$7.next);
+
+}
+			|ELSE  liste_instructions{
+				$$.next = $2.next ;
+                   
+			}
 			|
 			;
 liste_cas      :	liste_cas filtre ')' liste_instructions double_virgule
@@ -122,44 +187,7 @@ liste_operandes   :	liste_operandes operande
 
 concatenation     :     concatenation operande
 					{
-						if($1.result.U.name==NULL && $1.result.U.name==NULL)
-						{
-							char t1[20];
-							sprintf(t1, "%d", $1.result.U.cst);
-							char t2[20];
-							sprintf(t2, "%d", $2.result.U.cst); 
-
-							$$.result.U.name= strcat(t1,t2); 
-						}
 						
-
-						else if($1.result.U.name==NULL && $1.result.U.name!=NULL)
-						{
-							char t1[20];
-							sprintf(t1, "%d", $1.result.U.cst);
-						 
-							$$.result.U.name= strcat(t1,$1.result.U.name); 
-						}
-
-
-						else if($1.result.U.name!=NULL && $1.result.U.name==NULL)
-						{
-							char t2[20];
-							sprintf(t2, "%d", $2.result.U.cst);
-						 
-							$$.result.U.name= strcat($2.result.U.name,t2); 
-						}
-
-
-						else if($1.result.U.name!=NULL && $1.result.U.name!=NULL)
-						{
-							$$.result.U.name= strcat($1.result.U.name,$2.result.U.name); 
-						}
-						
-						else
-						{
-							printf("erreur concatenation impossible");
-						}
 					}
 			|operande {$$.result=$1.result;}
 
@@ -219,7 +247,8 @@ test_expr3      : 	'(' test_expr ')'
 			;
 test_instruction   : 	concatenation '=' concatenation
 			|concatenation diff concatenation
-			| operateur1 concatenation
+			| tiret_n concatenation
+			| tiret_z concatenation
 			| operande eq operande {
 				
 				$$.truelist=crelist(nextquad);
@@ -286,45 +315,49 @@ operande           :    '$' '{' id '}' {$$.result=quadop_name($3);} | '$' '{' id
 			| '$' '('  expr somme_entiere ')'
 			| '$' '(' appel_de_fonction  ')'
 			;
-operateur1         :  tiret_n| tiret_z;
 somme_entiere      :   somme_entiere '+' produit_entier
 				{
-					int t= $1.result.U.cst+$3.result.U.cst;
-					struct quad q=quad_make(ADD,$1.result,$3.result,quadop_cst(t));
+				    t=newtemp(); 
+					struct quad q=quad_make(ADD,$1.result,$3.result,t);
 					gencode(q);
-					$$.result.U.cst=t;
+					$$.result=t;
+					
 				}
 			|  somme_entiere '-' produit_entier
 				{
-					int t= $1.result.U.cst-$3.result.U.cst;
-					struct quad q=quad_make(MOINS,$1.result,$3.result,quadop_cst(t));
+					t=newtemp();
+					struct quad q=quad_make(MOINS,$1.result,$3.result,t);
 					gencode(q);
-					$$.result.U.cst=t;
+					$$.result=t;
+					
 				}
-			|produit_entier {$$.result.U.cst=$1.result.U.cst;}
+			|produit_entier {$$.result=$1.result;}
 			;
 produit_entier : produit_entier '*' operande_entier
 			{
-				int t= $1.result.U.cst*$3.result.U.cst;
-				struct quad q=quad_make(MULT,$1.result,$3.result,quadop_cst(t));
+				t=newtemp(); 
+				struct quad q=quad_make(MULT,$1.result,$3.result,t);
 				gencode(q);
-				$$.result.U.cst=t;
+				$$.result=t;
+				
 			}
 			|produit_entier '/' operande_entier
 			{
-				int t= $1.result.U.cst / $3.result.U.cst;
-				struct quad q=quad_make(DIV,$1.result,$3.result,quadop_cst(t));
+				t=newtemp(); 
+				struct quad q=quad_make(DIV,$1.result,$3.result,t);
 				gencode(q);
-				$$.result.U.cst=t;
+				$$.result=t;
+				
 			}
 			|produit_entier '%' operande_entier
 			{
-				int t= $1.result.U.cst+$3.result.U.cst;
-				struct quad q=quad_make(MOD,$1.result,$3.result,quadop_cst(t));
+				t=newtemp(); 
+				struct quad q=quad_make(MOD,$1.result,$3.result,t);
 				gencode(q);
-				$$.result.U.cst=t;
+				$$.result=t;
+				
 			}
-			|operande_entier{$$.result.U.cst=$1.result.U.cst;}
+			|operande_entier{$$.result=$1.result;}
 			;
 
 operande_entier     :	'$' '{' id '}' | '$' '{' id '[' operande_entier ']' '}' | '$' entier
@@ -337,7 +370,7 @@ operande_entier     :	'$' '{' id '}' | '$' '{' id '[' operande_entier ']' '}' | 
 			| entier {$$.result=quadop_cst($1);} 
 			|'-' entier
 			|'+' entier
-			|  '(' somme_entiere ')' {$$.result.U.cst=$2.result.U.cst;}
+			|  '(' somme_entiere ')' {$$.result=$2.result;}
 			;
 
 declaration_de_fonction:  id  '(' ')' '{' decl_loc liste_instructions '}' ;

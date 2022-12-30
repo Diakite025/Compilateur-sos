@@ -69,6 +69,7 @@ struct addrcell
 };
 
 
+
 struct quad quad_make(int flag, struct quadop o1,struct  quadop o2, struct quadop o3);
 struct addrcell* crelist(size_t adresse);
 struct addrcell *concat( struct addrcell* liste1,struct addrcell* liste2);
