@@ -18,6 +18,8 @@
 #define IFLE 11
 #define IFDIFF 12
 #define IFAFEC 13
+#define TZ 14
+#define TN 15
 #define GOTO 16
 
 
@@ -47,7 +49,7 @@ struct quadop
 enum quad_kind
 {
     Q_ADD,Q_MULT,Q_MOINS, Q_DIV,Q_MOD,
-    Q_IFEQ,Q_IFNE,Q_IFGT,Q_IFGE,Q_IFLT,Q_IFLE,Q_IFDIFF,Q_IFAFEC,
+    Q_IFEQ,Q_IFNE,Q_IFGT,Q_IFGE,Q_IFLT,Q_IFLE,Q_IFDIFF,Q_IFAFEC,Q_TZ,Q_TN,
     Q_GOTO,
 
 };
@@ -56,7 +58,7 @@ enum quad_kind
 struct quad
 {
     enum quad_kind kind;
-    struct quadop q1,q2,result;  
+    struct quadop * q1, * q2,* result;  
 };
 
 
@@ -70,7 +72,7 @@ struct addrcell
 
 
 
-struct quad quad_make(int flag, struct quadop o1,struct  quadop o2, struct quadop o3);
+struct quad quad_make(int flag, struct quadop * o1,struct  quadop * o2, struct quadop * result);
 struct addrcell* crelist(size_t adresse);
 struct addrcell *concat( struct addrcell* liste1,struct addrcell* liste2);
 struct addrcell* complete(struct addrcell*liste, size_t adresse);
@@ -78,9 +80,9 @@ struct addrcell* complete(struct addrcell*liste, size_t adresse);
 
 enum quad_kind choice_quad_kind(int flag);
 
-struct quadop quadop_cst(int v);
-struct quadop quadop_name(char* name);
-struct quadop quadop_addr(size_t ad);
+struct quadop * quadop_cst(int v);
+struct quadop * quadop_name(char* name);
+struct quadop * quadop_addr(size_t ad);
 
 
 char* newtemp();

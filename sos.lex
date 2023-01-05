@@ -66,8 +66,8 @@ char yy_name[32];
 
 
 
-[+|-]?[0-9]+ {printf("entier : %s\n",yytext);return entier;}
-[a-zA-Z_]([a-zA-Z_]|[0-9])* {strcpy(yy_name, yytext); printf("id: %s\n",yytext); return id; }
+[+|-]?[0-9]+ {yylval.cst=atoi(strdup(yytext));return entier;}
+[a-zA-Z_]([a-zA-Z_]|[0-9])* {yylval.name=(char*)strdup(yytext); printf("id: %s\n",yytext); return id; }
 
 \"([^\"\\]|\\.)*\"|\'([^\"\\]|\\.)*\' { strcpy(yy_name, yytext);printf("chaine:: %s\n",yytext); return chaine;}
 

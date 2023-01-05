@@ -1,9 +1,5 @@
 #include "context.h"
 
-pile* new_pile()
-{
-    return NULL;
-}
 
 pile* pushctx(pile* p)// empile une table de symbole vide
 {
@@ -27,13 +23,13 @@ table* currentctx(pile* p) //retourne le sommet de la pile
 {
     return p->contex;
 }
-pile* add_id(pile* p,char *id,int classe,char * type,int complement) // ajoute un nouveau symbole dans la table au sommet de la pile 
+pile* add_id(pile* p,char *id,int classe,char * type_id,int complement) // ajoute un nouveau symbole dans la table au sommet de la pile 
 {
     table* t=malloc(sizeof(table));
     t->classe=classe;
     t->complement=complement;
-    t->id=id;
-    t->type=type;
+    strcpy(t->id,id);
+    strcpy(t->type_id,type_id);
     
     if(p->contex==NULL)
     {
@@ -68,3 +64,88 @@ pile * lookup(char* id,pile* p)
 
     return NULL;
 }
+
+int size_pile(pile* p)
+{
+    int t=0;
+
+    while(p!=NULL)
+    {
+        t++;
+        p=p->suivant;
+    }
+
+    return t;
+}
+
+int size_table(table* t)
+{
+    int p=0;
+
+    while(t!=NULL)
+    {
+        p++;
+        t=t->suivant;
+    }
+
+    return p;
+}
+
+void affiche_table(pile* p)
+{
+    int b=1;
+   
+    pile* p1=p;
+    table* temp;
+
+    while (p1!=NULL)
+    {
+        printf(" ##################### TABLE %d######################\n",b);
+       
+        temp=p1->contex;
+        while (temp!=NULL)
+        {
+             printf("adresse:%d ; name:%s ; classe:%d ; type_id: %s ; complement:%d\n",temp->adresse,temp->id,temp->classe,temp->type_id,temp->complement);
+          
+            temp=temp->suivant;
+        }
+        printf("\n");
+        p1=p1->suivant;
+        b++;
+    }
+    
+}
+/*
+int main()
+{
+
+    pile* p=NULL;
+    p=pushctx(p);
+    p=add_id(p,"variable1",1,"char",0);
+    p=add_id(p,"variable2",1,"char",0);
+    p=add_id(p,"variable3",1,"char",0);
+    p=add_id(p,"variable4",1,"char",0);
+
+   
+    p=pushctx(p);
+    p=add_id(p,"v1",1,"char",0);
+    p=add_id(p,"v2",1,"char",0);
+    p=add_id(p,"v3",1,"char",0);
+    p=add_id(p,"v4",1,"char",0);
+
+   affiche_table(p);
+    p=pushctx(p);
+    p=add_id(p,"va1",1,"char",0);
+    p=add_id(p,"va2",1,"char",0);
+    p=add_id(p,"va3",1,"char",0);
+    p=add_id(p,"va4",1,"char",0);
+
+    
+    printf("size =%d:\n",size_pile(p));
+    //affiche_table(p->contex);
+
+   
+    affiche_table(p);
+
+    return 0;
+}*/
